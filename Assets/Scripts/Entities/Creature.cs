@@ -26,9 +26,12 @@ public class Creature : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f) return;
+
         UpdateHunger();
         CheckDeath();
     }
+
 
     private void UpdateHunger()
     {

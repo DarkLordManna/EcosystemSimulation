@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class FoodManager : MonoBehaviour
 {
@@ -8,6 +9,15 @@ public class FoodManager : MonoBehaviour
     public float respawnDelay = 2f;
 
     private int currentFoodCount;
+
+    public static FoodManager Instance;
+    public List<Food> Foods = new List<Food>();
+    private Queue<Food> foodPool = new Queue<Food>();
+
+    private void Awake()
+    {
+        Instance = this;
+    }
 
     private void OnEnable()
     {
@@ -29,14 +39,43 @@ public class FoodManager : MonoBehaviour
 
     private void SpawnFood()
     {
-        Vector3 position = GetRandomPosition();
-        Instantiate(foodPrefab, position, Quaternion.identity, transform);
+        Food food = null;
+
+        // Try to get a valid food object from the pool
+        while (foodPool.Count > 0)
+        {
+            Food pooledFood = foodPool.Dequeue();
+            
+            // Check if the pooled object still exists
+            if (pooledFood != null)
+            {
+                food = pooledFood;
+                food.gameObject.SetActive(true);
+                break;
+            }
+        }
+
+        // If no valid pooled object found, create a new one
+        if (food == null)
+        {
+            GameObject obj = Instantiate(foodPrefab, Vector3.zero, Quaternion.identity, transform);
+            food = obj.GetComponent<Food>();
+        }
+
+        food.transform.position = GetRandomPosition();
+        Foods.Add(food);
         currentFoodCount++;
     }
 
     private void HandleFoodConsumed(Food food)
     {
+        if (food == null) return;
+
+        Foods.Remove(food);
+        food.gameObject.SetActive(false);
+        foodPool.Enqueue(food);
         currentFoodCount--;
+
         Invoke(nameof(SpawnFood), respawnDelay);
     }
 

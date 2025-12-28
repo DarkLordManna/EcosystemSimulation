@@ -11,6 +11,5 @@ public class Food : MonoBehaviour
     public void Consume()
     {
         OnFoodConsumed?.Invoke(this);
-        Destroy(gameObject);
     }
 }
