@@ -44,6 +44,7 @@ public class PerformanceMonitor : MonoBehaviour
 
         int entityCount = FindObjectsOfType<Creature>().Length;
 
+        GUILayout.Label($"Time Scale: {Time.timeScale:F2}", style);
 
         GUILayout.BeginArea(new Rect(10, 10, 300, 100));
         GUILayout.Label($"FPS: {fps:F1}", style);
