@@ -23,6 +23,7 @@
 *.pidb
 *.booproj
 *.svd
+*.vscode
 
 # OS junk
 .DS_Store
