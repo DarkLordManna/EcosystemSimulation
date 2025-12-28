@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 public class Creature : MonoBehaviour
 {
@@ -8,6 +9,9 @@ public class Creature : MonoBehaviour
     [Header("Runtime State")]
     public float health;
     public float hunger;
+
+    public static event Action<Creature> OnCreatureDied;
+
 
     private void Awake()
     {
@@ -42,6 +46,8 @@ public class Creature : MonoBehaviour
 
     private void Die()
     {
+        OnCreatureDied?.Invoke(this);
         Destroy(gameObject);
     }
+
 }

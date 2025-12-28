@@ -440,9 +440,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   creaturePrefab: {fileID: 6427024377000307655, guid: 0cd98b571e8815d4b82ff24adc592c9d, type: 3}
-  initialSpawnCount: 200
+  initialSpawnCount: 90
   spawnAreaSize: {x: 50, y: 50}
   drawSpawnArea: 1
+  maxPopulation: 100
+  respawnDelay: 1.5
 --- !u!4 &2027746483
 Transform:
   m_ObjectHideFlags: 0

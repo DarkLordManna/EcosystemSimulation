@@ -10,6 +10,13 @@ public class EntityManager : MonoBehaviour
     [Header("Debug")]
     public bool drawSpawnArea = true;
 
+    [Header("Population Control")]
+    public int maxPopulation = 100;
+    public float respawnDelay = 1.5f;
+
+    private int currentPopulation;
+
+
     private void Start()
     {
         SpawnInitialCreatures();
@@ -19,10 +26,22 @@ public class EntityManager : MonoBehaviour
     {
         for (int i = 0; i < initialSpawnCount; i++)
         {
-            Vector3 position = GetRandomSpawnPosition();
-            Instantiate(creaturePrefab, position, Quaternion.identity, transform);
+            SpawnCreature();
         }
     }
+
+
+    private void SpawnCreature()
+    {
+        if (currentPopulation >= maxPopulation)
+        {
+            return;
+        }
+        Vector3 position = GetRandomSpawnPosition();
+        Instantiate(creaturePrefab, position, Quaternion.identity, transform);
+        currentPopulation++;
+    }
+
 
     private Vector3 GetRandomSpawnPosition()
     {
@@ -41,4 +60,21 @@ public class EntityManager : MonoBehaviour
             new Vector3(spawnAreaSize.x, 0.1f, spawnAreaSize.y)
         );
     }
+    private void OnEnable()
+    {
+        Creature.OnCreatureDied += HandleCreatureDeath;
+    }
+
+    private void OnDisable()
+    {
+        Creature.OnCreatureDied -= HandleCreatureDeath;
+    }
+
+    private void HandleCreatureDeath(Creature creature)
+    {
+        currentPopulation--;
+        Invoke(nameof(SpawnCreature), respawnDelay);
+    }
+
+
 }
