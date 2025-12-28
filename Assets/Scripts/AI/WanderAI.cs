@@ -67,7 +67,15 @@ public class WanderAI : MonoBehaviour
     private void PickNewTarget()
     {
         Vector2 randomPoint = Random.insideUnitCircle * creature.stats.wanderRadius;
-        targetPosition = transform.position + new Vector3(randomPoint.x, 0f, randomPoint.y);
+        Vector3 rawTarget = transform.position + new Vector3(randomPoint.x, 0f, randomPoint.y);
+
+        if (WorldBounds.Instance != null)
+        {
+            rawTarget = WorldBounds.Instance.ClampPosition(rawTarget);
+        }
+
+        targetPosition = rawTarget;
         hasTarget = true;
     }
+
 }
