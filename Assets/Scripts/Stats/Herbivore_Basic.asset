@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 100
   maxHunger: 100
-  hungerDecayRate: 10
+  hungerDecayRate: 5
   moveSpeed: 2
   wanderRadius: 10

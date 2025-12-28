@@ -14,6 +14,13 @@ public class WanderAI : MonoBehaviour
 
     private float waitTimer;
 
+    [Header("Food Seeking")]
+    public float hungerThreshold = 40f;
+    public float eatDistance = 1.2f;
+
+    private Food targetFood;
+
+
     private void Awake()
     {
         creature = GetComponent<Creature>();
@@ -26,7 +33,8 @@ public class WanderAI : MonoBehaviour
 
     private void Update()
     {
-        HandleMovement();
+        HandleBehavior();
+
     }
 
     private void HandleMovement()
@@ -64,6 +72,19 @@ public class WanderAI : MonoBehaviour
         }
     }
 
+    private void HandleBehavior()
+    {
+        if (creature.hunger <= hungerThreshold)
+        {
+            SeekFood();
+        }
+        else
+        {
+            HandleMovement();
+        }
+    }
+
+
     private void PickNewTarget()
     {
         Vector2 randomPoint = Random.insideUnitCircle * creature.stats.wanderRadius;
@@ -77,5 +98,53 @@ public class WanderAI : MonoBehaviour
         targetPosition = rawTarget;
         hasTarget = true;
     }
+
+    private void SeekFood()
+    {
+        if (targetFood == null)
+        {
+            targetFood = FindClosestFood();
+            if (targetFood == null)
+                return;
+        }
+
+        Vector3 direction = targetFood.transform.position - transform.position;
+        direction.y = 0f;
+
+        float distance = direction.magnitude;
+
+        if (distance <= eatDistance)
+        {
+            creature.Eat(targetFood.nutrition);
+            targetFood.Consume();
+            targetFood = null;
+            hasTarget = false;
+            return;
+        }
+
+        Vector3 move = direction.normalized * creature.stats.moveSpeed * Time.deltaTime;
+        transform.position += move;
+    }
+
+    private Food FindClosestFood()
+    {
+        Food[] foods = FindObjectsOfType<Food>();
+        Food closest = null;
+        float minDist = float.MaxValue;
+
+        foreach (Food food in foods)
+        {
+            float dist = Vector3.Distance(transform.position, food.transform.position);
+            if (dist < minDist)
+            {
+                minDist = dist;
+                closest = food;
+            }
+        }
+
+        return closest;
+    }
+
+
 
 }

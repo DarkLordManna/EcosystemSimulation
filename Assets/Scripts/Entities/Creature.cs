@@ -50,4 +50,11 @@ public class Creature : MonoBehaviour
         Destroy(gameObject);
     }
 
+    public void Eat(float nutrition)
+    {
+        hunger += nutrition;
+        hunger = Mathf.Clamp(hunger, 0f, stats.maxHunger);
+    }
+
+
 }
