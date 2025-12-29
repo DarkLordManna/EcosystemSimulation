@@ -154,7 +154,7 @@ MonoBehaviour:
   showStats: 1
   fontSize: 16
   textColor: {r: 0.6509434, g: 0, b: 0, a: 1}
-  updateInterval: 0.5
+  updateInterval: 1
 --- !u!4 &14086760
 Transform:
   m_ObjectHideFlags: 0
@@ -490,12 +490,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89823beee3666a84a9327d352be2799c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  creaturePrefab: {fileID: 6427024377000307655, guid: 0cd98b571e8815d4b82ff24adc592c9d, type: 3}
-  initialSpawnCount: 90
+  herbivorePrefab: {fileID: 6427024377000307655, guid: 0cd98b571e8815d4b82ff24adc592c9d, type: 3}
+  predatorPrefab: {fileID: 6427024377000307655, guid: efaaa19b6701bb84ebfc79e8f2a0ee50, type: 3}
+  initialSpawnCount: 100
   spawnAreaSize: {x: 50, y: 50}
-  drawSpawnArea: 1
   maxPopulation: 100
-  respawnDelay: 1.5
+  respawnCheckInterval: 3
+  drawSpawnArea: 1
 --- !u!4 &2027746483
 Transform:
   m_ObjectHideFlags: 0
@@ -541,8 +542,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   foodPrefab: {fileID: 9074763522087900997, guid: dfe6f3ed1e8a022429381a81c3937a69, type: 3}
-  maxFoodCount: 50
-  respawnDelay: 2
+  maxFoodCount: 40
+  respawnDelay: 1
+  Foods: []
 --- !u!4 &2086517241
 Transform:
   m_ObjectHideFlags: 0

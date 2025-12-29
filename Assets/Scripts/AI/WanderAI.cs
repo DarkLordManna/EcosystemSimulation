@@ -23,8 +23,13 @@ public class WanderAI : MonoBehaviour
 
     [Header("Optimization")]
     public float thinkInterval = 0.25f;
-
     private float thinkTimer;
+
+    [Header("Predation")]
+    public float huntRange = 12f;
+    public float attackDistance = 1.5f;
+
+    private Creature targetPrey;
 
     private void Awake()
     {
@@ -45,62 +50,156 @@ public class WanderAI : MonoBehaviour
     }
 
     // ========================================
-    // THINK PHASE (Throttled - Decision Making)
+    // THINK PHASE (Decision Making)
     // ========================================
     private void Think()
     {
         thinkTimer -= Time.deltaTime;
         if (thinkTimer > 0f) return;
 
-        // Decide what to do based on hunger
+        // =========================
+        // PREDATOR LOGIC
+        // =========================
+        if (creature.species == SpeciesType.Predator)
+        {
+            // Only hunt when hungry
+            if (creature.hunger <= hungerThreshold)
+            {
+                if (targetPrey == null)
+                    targetPrey = FindClosestPrey();
+            }
+            else
+            {
+                // Not hungry → stop hunting
+                targetPrey = null;
+
+                if (!hasTarget)
+                {
+                    waitTimer -= thinkInterval;
+                    if (waitTimer <= 0f)
+                        PickNewTarget();
+                }
+            }
+
+            thinkTimer = thinkInterval;
+            return;
+        }
+
+        // =========================
+        // HERBIVORE LOGIC
+        // =========================
         if (creature.hunger <= hungerThreshold)
         {
-            // Hungry - find food if we don't have a target
             if (targetFood == null)
-            {
                 targetFood = FindClosestFood();
-            }
         }
         else
         {
-            // Not hungry - wander
+            targetFood = null;
+
             if (!hasTarget)
             {
                 waitTimer -= thinkInterval;
                 if (waitTimer <= 0f)
-                {
                     PickNewTarget();
-                }
             }
         }
 
         thinkTimer = thinkInterval;
     }
 
+    private Creature FindClosestPrey()
+    {
+        Creature[] creatures = FindObjectsOfType<Creature>();
+
+        Creature closest = null;
+        float minDist = float.MaxValue;
+
+        foreach (Creature c in creatures)
+        {
+            if (c == creature) continue;
+            if (c.species != SpeciesType.Herbivore) continue;
+
+            float sqrDist = (c.transform.position - transform.position).sqrMagnitude;
+            if (sqrDist < minDist && sqrDist <= huntRange * huntRange)
+            {
+                minDist = sqrDist;
+                closest = c;
+            }
+        }
+
+        return closest;
+    }
+
     // ========================================
-    // ACT PHASE (Every Frame - Movement Execution)
+    // ACT PHASE (Movement & Actions)
     // ========================================
     private void Act()
     {
-        // Priority: Food seeking over wandering
+        // Priority 1: Predator hunting
+        if (targetPrey != null)
+        {
+            MoveTo(targetPrey.transform.position);
+
+            float dist = Vector3.Distance(transform.position, targetPrey.transform.position);
+            if (dist <= attackDistance)
+            {
+                creature.Attack(targetPrey);
+            }
+
+            return;
+        }
+
+        // Priority 2: Herbivore food
         if (targetFood != null)
         {
             MoveToFood();
+            return;
         }
-        else if (hasTarget)
+
+        // Priority 3: Wander
+        if (hasTarget)
         {
             MoveToTarget();
         }
     }
 
+    // ========================================
+    // MOVEMENT
+    // ========================================
+    private void MoveTo(Vector3 destination)
+    {
+        Vector3 direction = destination - transform.position;
+        direction.y = 0f;
+
+        float distance = direction.magnitude;
+
+        if (distance <= stopDistance)
+        {
+            hasTarget = false;
+            waitTimer = Random.Range(minWaitTime, maxWaitTime);
+            return;
+        }
+
+        Vector3 move = direction.normalized * creature.stats.moveSpeed * Time.deltaTime;
+        transform.position += move;
+
+        if (move != Vector3.zero)
+        {
+            Quaternion rot = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.Slerp(transform.rotation, rot, 8f * Time.deltaTime);
+        }
+    }
+
     private void MoveToFood()
     {
+        if (targetFood == null) return;
+
         Vector3 direction = targetFood.transform.position - transform.position;
         direction.y = 0f;
 
         float distance = direction.magnitude;
 
-        // Check if close enough to eat
         if (distance <= eatDistance)
         {
             creature.Eat(targetFood.nutrition);
@@ -110,15 +209,13 @@ public class WanderAI : MonoBehaviour
             return;
         }
 
-        // Move toward food
         Vector3 move = direction.normalized * creature.stats.moveSpeed * Time.deltaTime;
         transform.position += move;
 
-        // Rotate toward food
         if (move != Vector3.zero)
         {
-            Quaternion targetRotation = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 8f * Time.deltaTime);
+            Quaternion rot = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.Slerp(transform.rotation, rot, 8f * Time.deltaTime);
         }
     }
 
@@ -129,7 +226,6 @@ public class WanderAI : MonoBehaviour
 
         float distance = direction.magnitude;
 
-        // Check if reached target
         if (distance <= stopDistance)
         {
             hasTarget = false;
@@ -137,29 +233,25 @@ public class WanderAI : MonoBehaviour
             return;
         }
 
-        // Move toward target
         Vector3 move = direction.normalized * creature.stats.moveSpeed * Time.deltaTime;
         transform.position += move;
 
-        // Rotate toward movement
         if (move != Vector3.zero)
         {
-            Quaternion targetRotation = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 8f * Time.deltaTime);
+            Quaternion rot = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.Slerp(transform.rotation, rot, 8f * Time.deltaTime);
         }
     }
 
     private void PickNewTarget()
     {
-        Vector2 randomPoint = Random.insideUnitCircle * creature.stats.wanderRadius;
-        Vector3 rawTarget = transform.position + new Vector3(randomPoint.x, 0f, randomPoint.y);
+        Vector2 rand = Random.insideUnitCircle * creature.stats.wanderRadius;
+        Vector3 target = transform.position + new Vector3(rand.x, 0f, rand.y);
 
         if (WorldBounds.Instance != null)
-        {
-            rawTarget = WorldBounds.Instance.ClampPosition(rawTarget);
-        }
+            target = WorldBounds.Instance.ClampPosition(target);
 
-        targetPosition = rawTarget;
+        targetPosition = target;
         hasTarget = true;
     }
 
@@ -176,13 +268,12 @@ public class WanderAI : MonoBehaviour
         for (int i = 0; i < foods.Count; i++)
         {
             Food food = foods[i];
-            if (food == null) continue; // Skip destroyed food
+            if (food == null) continue;
 
-            float dist = (food.transform.position - transform.position).sqrMagnitude;
-
-            if (dist < minDist)
+            float sqrDist = (food.transform.position - transform.position).sqrMagnitude;
+            if (sqrDist < minDist)
             {
-                minDist = dist;
+                minDist = sqrDist;
                 closest = food;
             }
         }

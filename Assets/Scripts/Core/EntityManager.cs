@@ -1,53 +1,90 @@
 using UnityEngine;
+using System.Collections;
 
 public class EntityManager : MonoBehaviour
 {
     [Header("Spawn Settings")]
-    public GameObject creaturePrefab;
-    public int initialSpawnCount = 50;
+    public GameObject herbivorePrefab;
+    public GameObject predatorPrefab;
+    public int initialSpawnCount = 100;
     public Vector2 spawnAreaSize = new Vector2(50f, 50f);
+
+    [Header("Population Control")]
+    public int maxPopulation = 100;
+    public float respawnCheckInterval = 0.5f;
 
     [Header("Debug")]
     public bool drawSpawnArea = true;
 
-    [Header("Population Control")]
-    public int maxPopulation = 100;
-    public float respawnDelay = 1.5f;
-
     private int currentPopulation;
 
+    private void Awake()
+    {
+        // Sync population with existing creatures (VERY IMPORTANT)
+        currentPopulation = FindObjectsOfType<Creature>().Length;
+    }
+
+    private void OnEnable()
+    {
+        Creature.OnCreatureDied += HandleCreatureDeath;
+    }
+
+    private void OnDisable()
+    {
+        Creature.OnCreatureDied -= HandleCreatureDeath;
+    }
 
     private void Start()
     {
         SpawnInitialCreatures();
+        StartCoroutine(RespawnLoop());
     }
 
     private void SpawnInitialCreatures()
     {
-        for (int i = 0; i < initialSpawnCount; i++)
+        int spawnAmount = Mathf.Min(initialSpawnCount, maxPopulation - currentPopulation);
+
+        for (int i = 0; i < spawnAmount; i++)
         {
             SpawnCreature();
         }
     }
 
+    private IEnumerator RespawnLoop()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(respawnCheckInterval);
+
+            if (currentPopulation < maxPopulation)
+            {
+                SpawnCreature();
+            }
+        }
+    }
 
     private void SpawnCreature()
     {
         if (currentPopulation >= maxPopulation)
-        {
             return;
-        }
+
         Vector3 position = GetRandomSpawnPosition();
-        Instantiate(creaturePrefab, position, Quaternion.identity, transform);
+        GameObject prefab = Random.value < 0.2f ? predatorPrefab : herbivorePrefab;
+
+        Instantiate(prefab, position, Quaternion.identity, transform);
         currentPopulation++;
     }
-
 
     private Vector3 GetRandomSpawnPosition()
     {
         float x = Random.Range(-spawnAreaSize.x * 0.5f, spawnAreaSize.x * 0.5f);
         float z = Random.Range(-spawnAreaSize.y * 0.5f, spawnAreaSize.y * 0.5f);
         return new Vector3(x, 0f, z);
+    }
+
+    private void HandleCreatureDeath(Creature creature)
+    {
+        currentPopulation = Mathf.Max(0, currentPopulation - 1);
     }
 
     private void OnDrawGizmosSelected()
@@ -60,21 +97,4 @@ public class EntityManager : MonoBehaviour
             new Vector3(spawnAreaSize.x, 0.1f, spawnAreaSize.y)
         );
     }
-    private void OnEnable()
-    {
-        Creature.OnCreatureDied += HandleCreatureDeath;
-    }
-
-    private void OnDisable()
-    {
-        Creature.OnCreatureDied -= HandleCreatureDeath;
-    }
-
-    private void HandleCreatureDeath(Creature creature)
-    {
-        currentPopulation--;
-        Invoke(nameof(SpawnCreature), respawnDelay);
-    }
-
-
 }
