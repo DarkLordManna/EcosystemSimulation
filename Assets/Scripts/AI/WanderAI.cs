@@ -280,4 +280,29 @@ public class WanderAI : MonoBehaviour
 
         return closest;
     }
+
+    public bool HasFoodTarget(out Vector3 target)
+    {
+        if (targetFood != null)
+        {
+            target = targetFood.transform.position;
+            return true;
+        }
+
+        target = Vector3.zero;
+        return false;
+    }
+
+    public bool HasMoveTarget(out Vector3 target)
+    {
+        if (hasTarget)
+        {
+            target = targetPosition;
+            return true;
+        }
+
+        target = Vector3.zero;
+        return false;
+    }
+
 }

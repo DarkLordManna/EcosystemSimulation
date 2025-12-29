@@ -17,6 +17,7 @@ public class EntityManager : MonoBehaviour
     public bool drawSpawnArea = true;
 
     private int currentPopulation;
+    public int CurrentPopulation => currentPopulation;
 
     private void Awake()
     {
