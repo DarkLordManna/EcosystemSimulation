@@ -38,7 +38,6 @@ public class EntityManager : MonoBehaviour
     private void Start()
     {
         SpawnInitialCreatures();
-        StartCoroutine(RespawnLoop());
     }
 
     private void SpawnInitialCreatures()
@@ -48,19 +47,6 @@ public class EntityManager : MonoBehaviour
         for (int i = 0; i < spawnAmount; i++)
         {
             SpawnCreature();
-        }
-    }
-
-    private IEnumerator RespawnLoop()
-    {
-        while (true)
-        {
-            yield return new WaitForSeconds(respawnCheckInterval);
-
-            if (currentPopulation < maxPopulation)
-            {
-                SpawnCreature();
-            }
         }
     }
 
@@ -98,4 +84,26 @@ public class EntityManager : MonoBehaviour
             new Vector3(spawnAreaSize.x, 0.1f, spawnAreaSize.y)
         );
     }
+
+    public void SpawnOffspring(Creature parent)
+    {
+        if (currentPopulation >= maxPopulation)
+            return;
+
+        Vector3 pos = parent.transform.position + Random.insideUnitSphere * 2f;
+        pos.y = 0f;
+
+        GameObject prefab =
+            parent.species == SpeciesType.Predator
+            ? predatorPrefab
+            : herbivorePrefab;
+
+        GameObject obj = Instantiate(prefab, pos, Quaternion.identity, transform);
+        Creature child = obj.GetComponent<Creature>();
+
+        child.genome = Genome.Inherit(parent.genome, ReproductionSystem.Instance.mutationRate);
+
+        currentPopulation++;
+    }
+
 }

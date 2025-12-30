@@ -31,6 +31,8 @@ public class WanderAI : MonoBehaviour
 
     private Creature targetPrey;
 
+    
+
     private void Awake()
     {
         creature = GetComponent<Creature>();
@@ -162,6 +164,7 @@ public class WanderAI : MonoBehaviour
         {
             MoveToTarget();
         }
+
     }
 
     // ========================================

@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 6427024377000307653}
   - component: {fileID: 6427024377000307654}
   - component: {fileID: 3783776130847000992}
+  - component: {fileID: 5342190735880270116}
   m_Layer: 0
   m_Name: Predator
   m_TagString: Untagged
@@ -116,6 +117,12 @@ MonoBehaviour:
   health: 0
   hunger: 0
   species: 1
+  genome:
+    speedMultiplier: 0
+    hungerEfficiency: 0
+    attackMultiplier: 0
+  age: 0
+  reproductionCooldown: 1
 --- !u!114 &3783776130847000992
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -131,8 +138,20 @@ MonoBehaviour:
   stopDistance: 0.5
   minWaitTime: 0.5
   maxWaitTime: 2
-  hungerThreshold: 30
+  hungerThreshold: 45
   eatDistance: 1.2
   thinkInterval: 0.25
   huntRange: 12
   attackDistance: 1.5
+--- !u!114 &5342190735880270116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6427024377000307655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f7f38b321e23d44285a9c6cd2f648d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

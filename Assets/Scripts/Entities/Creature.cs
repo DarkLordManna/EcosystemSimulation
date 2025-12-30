@@ -18,6 +18,18 @@ public class Creature : MonoBehaviour
     private float attackTimer;
     private bool isDead;
 
+    [Header("Evolution")]
+    [NonSerialized]
+    public Genome genome;
+
+    public float age;
+    public float reproductionCooldown = 15f;
+
+    private float reproductionTimer;
+    private float reproductionCheckTimer = 1f;
+
+
+
     private void Awake()
     {
         Initialize();
@@ -29,6 +41,21 @@ public class Creature : MonoBehaviour
         hunger = stats.maxHunger;
         species = stats.species;
         isDead = false;
+        genome = Genome.CreateRandom();
+
+        reproductionTimer = reproductionCooldown;
+        if (float.IsNaN(hunger) || float.IsInfinity(hunger))
+        {
+            hunger = stats.maxHunger;
+        }
+        if (genome == null ||
+            genome.attackMultiplier <= 0f ||
+            genome.hungerEfficiency <= 0f)
+        {
+            genome = Genome.CreateRandom();
+        }
+
+
     }
 
     private void Update()
@@ -41,21 +68,47 @@ public class Creature : MonoBehaviour
 
         UpdateHunger();
         CheckDeath();
+
+        age += Time.deltaTime;
+        reproductionTimer -= Time.deltaTime;
+
+        HandleReproduction();
+
+
     }
 
     private void UpdateHunger()
     {
-        hunger -= stats.hungerDecayRate * Time.deltaTime;
+        float efficiency = Mathf.Max(genome.hungerEfficiency, 0.1f);
+        float decay = stats.hungerDecayRate / efficiency;
+
+        hunger -= decay * Time.deltaTime;
         hunger = Mathf.Clamp(hunger, 0f, stats.maxHunger);
     }
 
+
     private void CheckDeath()
     {
-        if (hunger <= 0f)
+        if (hunger <= 0f && age > 2f)
         {
-            Die(null); // died from starvation
+            Die(null);
+        }
+
+    }
+
+    private void HandleReproduction()
+    {
+        reproductionCheckTimer -= Time.deltaTime;
+        if (reproductionCheckTimer > 0f) return;
+
+        reproductionCheckTimer = 1f; // check once per second
+
+        if (ReproductionSystem.Instance != null && CanReproduce())
+        {
+            ReproductionSystem.Instance.TryReproduce(this);
         }
     }
+
 
     private void Die(Creature killer)
     {
@@ -83,7 +136,8 @@ public class Creature : MonoBehaviour
         if (attackTimer > 0f) return;
         if (target == null || target.isDead) return;
 
-        target.TakeDamage(stats.attackDamage, this);
+        target.TakeDamage(stats.attackDamage * genome.attackMultiplier, this);
+
         attackTimer = stats.attackCooldown;
     }
 
@@ -98,4 +152,18 @@ public class Creature : MonoBehaviour
             Die(attacker);
         }
     }
+
+    public bool CanReproduce()
+    {
+        return hunger > stats.maxHunger * 0.8f &&
+               reproductionTimer <= 0f &&
+               age > 5f;
+    }
+
+
+    public void ResetReproduction()
+    {
+        reproductionTimer = reproductionCooldown;
+    }
+
 }
