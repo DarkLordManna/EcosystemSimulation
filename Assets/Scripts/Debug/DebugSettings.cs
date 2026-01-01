@@ -11,6 +11,7 @@ public class DebugSettings : MonoBehaviour
     public bool showCreatureTargets = true;
     public bool showHungerBars = true;
     public bool showSpeciesColor = true;
+    public bool showGenomeInfo = true;
 
     [Header("Food")]
     public bool showFoodRadius = false;

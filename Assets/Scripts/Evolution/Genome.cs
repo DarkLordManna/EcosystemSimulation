@@ -20,6 +20,7 @@ public class Genome
 
     public static Genome Inherit(Genome parent, float mutationRate)
     {
+        // Child starts with EXACT parent stats
         return new Genome
         {
             speedMultiplier = Mutate(parent.speedMultiplier, mutationRate),
@@ -28,16 +29,32 @@ public class Genome
         };
     }
 
-    private static float Mutate(float value, float rate)
-{
-    if (Random.value < rate)
-        value += Random.Range(-0.1f, 0.1f);
+    private static float Mutate(float parentValue, float mutationRate)
+    {
+        // Start with parent's exact value
+        float childValue = parentValue;
 
-    if (float.IsNaN(value) || float.IsInfinity(value))
-        value = 1f;
+        // Only mutate if random chance hits
+        if (Random.value < mutationRate)
+        {
+            childValue += Random.Range(-0.1f, 0.1f);
+        }
 
-    return Mathf.Clamp(value, 0.5f, 2f);
-}
+        // Safety checks
+        if (float.IsNaN(childValue) || float.IsInfinity(childValue))
+            childValue = parentValue; // Fallback to parent value, not 1f
 
+        return Mathf.Clamp(childValue, 0.5f, 2f);
+    }
 
+    // Helper method to copy genome exactly (no mutation)
+    public Genome Clone()
+    {
+        return new Genome
+        {
+            speedMultiplier = this.speedMultiplier,
+            hungerEfficiency = this.hungerEfficiency,
+            attackMultiplier = this.attackMultiplier
+        };
+    }
 }

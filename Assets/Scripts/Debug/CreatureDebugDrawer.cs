@@ -20,6 +20,7 @@ public class CreatureDebugDrawer : MonoBehaviour
         DrawSpeciesColor();
         DrawTarget();
         DrawHungerBar();
+        DrawGenomeInfo();
     }
 
     private void DrawSpeciesColor()
@@ -60,4 +61,35 @@ public class CreatureDebugDrawer : MonoBehaviour
         Gizmos.color = Color.yellow;
         Gizmos.DrawCube(barPos, barSize);
     }
+
+    private void DrawGenomeInfo()
+    {
+        if (!DebugSettings.Instance.showGenomeInfo) return;
+        if (creature.genome == null) return;
+
+#if UNITY_EDITOR
+        Vector3 labelPos = transform.position + Vector3.up * 1.5f;
+        
+        string genomeText = $"Speed: {creature.genome.speedMultiplier:F2}\n" +
+                           $"Hunger Eff: {creature.genome.hungerEfficiency:F2}\n" +
+                           $"Attack: {creature.genome.attackMultiplier:F2}\n" +
+                           $"Age: {creature.age:F1}s";
+
+        UnityEditor.Handles.Label(labelPos, genomeText, GetGenomeStyle());
+#endif
+    }
+
+#if UNITY_EDITOR
+    private GUIStyle GetGenomeStyle()
+    {
+        GUIStyle style = new GUIStyle();
+        style.normal.textColor = creature.species == SpeciesType.Predator 
+            ? new Color(1f, 0.5f, 0.5f) 
+            : new Color(0.5f, 1f, 0.5f);
+        style.fontSize = 10;
+        style.fontStyle = FontStyle.Bold;
+        style.alignment = TextAnchor.MiddleLeft;
+        return style;
+    }
+#endif
 }
