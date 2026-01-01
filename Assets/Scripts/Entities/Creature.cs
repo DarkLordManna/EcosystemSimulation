@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+[RequireComponent(typeof(SpatialEntity))]
 
 public class Creature : MonoBehaviour
 {

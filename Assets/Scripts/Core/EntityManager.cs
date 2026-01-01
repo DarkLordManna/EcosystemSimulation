@@ -38,6 +38,11 @@ public class EntityManager : MonoBehaviour
     private void Start()
     {
         SpawnInitialCreatures();
+        if (SpatialGrid.Instance == null)
+        {
+            new GameObject("SpatialGrid").AddComponent<SpatialGrid>();
+        }
+
     }
 
     private void SpawnInitialCreatures()

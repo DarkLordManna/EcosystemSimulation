@@ -445,7 +445,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fc341ffec5fe214eb1e4a10695d8dff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  size: {x: 55, y: 55}
+  size: {x: 100, y: 100}
 --- !u!4 &1071883464
 Transform:
   m_ObjectHideFlags: 0
@@ -494,6 +494,7 @@ MonoBehaviour:
   showCreatureTargets: 1
   showHungerBars: 1
   showSpeciesColor: 1
+  showGenomeInfo: 1
   showFoodRadius: 0
 --- !u!4 &1673579619
 Transform:
@@ -510,6 +511,84 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 7
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1699985580
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1699985582}
+  - component: {fileID: 1699985581}
+  - component: {fileID: 1699985584}
+  - component: {fileID: 1699985583}
+  m_Layer: 0
+  m_Name: Spatial
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1699985581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699985580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62557726107f00f49b42fb2cfba8026b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cellSize: 4
+--- !u!4 &1699985582
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699985580}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 9
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1699985583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699985580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9249c9c9ff06d374db186205470bfc91, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  debugEnabledSpatial: 1
+  showGrid: 1
+  showCreatureDensity: 1
+  showPredatorPressure: 1
+  showFoodDensity: 0
+  heatmapHeight: 0.05
+  maxDensity: 10
+--- !u!114 &1699985584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699985580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a755588792c4e742a9f40cf17265fc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1742963411
 GameObject:
   m_ObjectHideFlags: 0
@@ -539,8 +618,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0322298de46cf2c46bc3f7925ddcdbf1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mutationRate: 1
-  reproductionCost: 0
+  mutationRate: 2
+  reproductionCost: 10
 --- !u!4 &1742963413
 Transform:
   m_ObjectHideFlags: 0
@@ -587,9 +666,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   herbivorePrefab: {fileID: 6427024377000307655, guid: 0cd98b571e8815d4b82ff24adc592c9d, type: 3}
   predatorPrefab: {fileID: 6427024377000307655, guid: efaaa19b6701bb84ebfc79e8f2a0ee50, type: 3}
-  initialSpawnCount: 100
-  spawnAreaSize: {x: 50, y: 50}
-  maxPopulation: 100
+  initialSpawnCount: 500
+  spawnAreaSize: {x: 100, y: 100}
+  maxPopulation: 250
   respawnCheckInterval: 3
   drawSpawnArea: 1
 --- !u!4 &2027746483

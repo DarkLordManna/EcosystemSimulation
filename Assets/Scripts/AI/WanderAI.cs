@@ -31,7 +31,10 @@ public class WanderAI : MonoBehaviour
 
     private Creature targetPrey;
 
-    
+    private List<SpatialEntity> nearby = new List<SpatialEntity>();
+
+
+
 
     private void Awake()
     {
@@ -112,26 +115,34 @@ public class WanderAI : MonoBehaviour
 
     private Creature FindClosestPrey()
     {
-        Creature[] creatures = FindObjectsOfType<Creature>();
+        if (SpatialGrid.Instance == null) return null;
+
+        SpatialGrid.Instance.Query(
+            transform.position,
+            huntRange,
+            nearby
+        );
 
         Creature closest = null;
         float minDist = float.MaxValue;
 
-        foreach (Creature c in creatures)
+        foreach (var e in nearby)
         {
-            if (c == creature) continue;
+            Creature c = e.GetComponent<Creature>();
+            if (c == null || c == creature) continue;
             if (c.species != SpeciesType.Herbivore) continue;
 
-            float sqrDist = (c.transform.position - transform.position).sqrMagnitude;
-            if (sqrDist < minDist && sqrDist <= huntRange * huntRange)
+            float d = (c.transform.position - transform.position).sqrMagnitude;
+            if (d < minDist)
             {
-                minDist = sqrDist;
+                minDist = d;
                 closest = c;
             }
         }
 
         return closest;
     }
+
 
     // ========================================
     // ACT PHASE (Movement & Actions)
@@ -260,29 +271,33 @@ public class WanderAI : MonoBehaviour
 
     private Food FindClosestFood()
     {
-        if (FoodManager.Instance == null)
-            return null;
+        if (SpatialGrid.Instance == null) return null;
 
-        List<Food> foods = FoodManager.Instance.Foods;
+        SpatialGrid.Instance.Query(
+            transform.position,
+            huntRange,
+            nearby
+        );
 
         Food closest = null;
         float minDist = float.MaxValue;
 
-        for (int i = 0; i < foods.Count; i++)
+        foreach (var e in nearby)
         {
-            Food food = foods[i];
+            Food food = e.GetComponent<Food>();
             if (food == null) continue;
 
-            float sqrDist = (food.transform.position - transform.position).sqrMagnitude;
-            if (sqrDist < minDist)
+            float d = (food.transform.position - transform.position).sqrMagnitude;
+            if (d < minDist)
             {
-                minDist = sqrDist;
+                minDist = d;
                 closest = food;
             }
         }
 
         return closest;
     }
+
 
     public bool HasFoodTarget(out Vector3 target)
     {
