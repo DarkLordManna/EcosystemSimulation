@@ -15,7 +15,8 @@ GameObject:
   - component: {fileID: 6427024377000307654}
   - component: {fileID: 3783776130847000992}
   - component: {fileID: 3312072411162344910}
-  m_Layer: 0
+  - component: {fileID: 877227957807558857}
+  m_Layer: 6
   m_Name: Creature
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -117,12 +118,9 @@ MonoBehaviour:
   health: 0
   hunger: 0
   species: 0
-  genome:
-    speedMultiplier: 0
-    hungerEfficiency: 0
-    attackMultiplier: 0
   age: 0
   reproductionCooldown: 1
+  hudPrefab: {fileID: 7402319967481660873, guid: 28fc3deab4f55634bb28d585e451517e, type: 3}
 --- !u!114 &3783776130847000992
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -155,3 +153,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f7f38b321e23d44285a9c6cd2f648d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &877227957807558857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6427024377000307655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aafb141844dee5d4ea7aaf43f410b1a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  currentCell: {x: 0, y: 0}

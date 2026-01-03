@@ -111,4 +111,28 @@ public class EntityManager : MonoBehaviour
         currentPopulation++;
     }
 
+    public int PredatorCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (var c in FindObjectsOfType<Creature>())
+                if (c.species == SpeciesType.Predator)
+                    count++;
+            return count;
+        }
+    }
+
+    public int HerbivoreCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (var c in FindObjectsOfType<Creature>())
+                if (c.species == SpeciesType.Herbivore)
+                    count++;
+            return count;
+        }
+    }
+
 }

@@ -14,6 +14,9 @@ public class FoodManager : MonoBehaviour
     public List<Food> Foods = new List<Food>();
     private Queue<Food> foodPool = new Queue<Food>();
 
+    public int CurrentFoodCount => currentFoodCount;
+
+
     private void Awake()
     {
         Instance = this;

@@ -29,6 +29,25 @@ public class Creature : MonoBehaviour
     private float reproductionTimer;
     private float reproductionCheckTimer = 1f;
 
+    [SerializeField] private GameObject hudPrefab;
+
+    private void Start()
+    {
+        if (hudPrefab != null)
+        {
+            var hud = Instantiate(hudPrefab, transform.position, Quaternion.identity, transform);
+            hud.transform.localPosition = Vector3.up * 2.2f;
+
+            var hudLogic = hud.GetComponent<CreatureHUD>();
+            if (hudLogic != null)
+            {
+                hudLogic.Bind(this);
+            }
+
+            // Set initial state based on toggle
+            hud.SetActive(CreatureHUDToggle.Visible);
+        }
+    }
 
 
     private void Awake()
@@ -74,7 +93,6 @@ public class Creature : MonoBehaviour
         reproductionTimer -= Time.deltaTime;
 
         HandleReproduction();
-
 
     }
 
@@ -166,5 +184,8 @@ public class Creature : MonoBehaviour
     {
         reproductionTimer = reproductionCooldown;
     }
+
+    public float Health01 => health / stats.maxHealth;
+    public float Hunger01 => hunger / stats.maxHunger;
 
 }
